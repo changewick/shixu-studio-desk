@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>拾序 · STUDIO DESK v4</title>
+  <meta name="description" content="拾序 · STUDIO DESK — 建筑编辑风个人资源工作台、网站探索与创作工具" />
+  <meta name="theme-color" id="themeColorMeta" content="#F4F5F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="拾序 Desk" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --bg-elev: #FFFFFF;
+      --bg-glass: rgba(255, 255, 255, 0.72);
+      --bg-glass-strong: rgba(255, 255, 255, 0.9);
+      --ink: #111317;
+      --ink-2: #4B505B;
+      --ink-3: #8A909C;
+      --ink-4: #B4BAC6;
+      --obsidian: #111317;
+      --obsidian-2: #1B1E24;
+      --obsidian-ink: #F5F6F8;
+      --obsidian-muted: #9399A6;
+      --line: rgba(17, 19, 23, 0.1);
+      --line-strong: rgba(17, 19, 23, 0.18);
+      --line-dark: rgba(255, 255, 255, 0.12);
+      --accent: #111317;
+      --signal: #E85D3F;
+      --emerald: #10B981;
+      --shadow-sm: 0 6px 20px rgba(17, 19, 23, 0.05);
+      --shadow-md: 0 18px 46px rgba(17, 19, 23, 0.08);
+      --shadow-lg: 0 28px 72px rgba(17, 19, 23, 0.12);
+      --max-w: 1360px;
+      --r-card: 28px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-mode="dark"] {
+      --bg: #08090C;
+      --bg-elev: #12141A;
+      --bg-glass: rgba(18, 20, 26, 0.76);
+      --bg-glass-strong: rgba(20, 23, 30, 0.92);
+      --ink: #F4F5F8;
+      --ink-2: #A6ACB8;
+      --ink-3: #6D7380;
+      --ink-4: #444954;
+      --obsidian: #151820;
+      --obsidian-2: #1F232E;
+      --obsidian-ink: #F5F6F8;
+      --obsidian-muted: #8E95A4;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --line-dark: rgba(255, 255, 255, 0.11);
+      --accent: #D7B98E;
+      --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 18px 46px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 30px 76px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+      transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { border: none; background: none; cursor: pointer; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+
+    /* Architectural subtle crosshair gallery grid */
+    .gallery-grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 70% 28%, rgba(255,255,255,0.8) 0%, rgba(244,245,247,0) 48%),
+        radial-gradient(var(--line) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px;
+      background-position: 0 0, 22px 22px;
+    }
+    [data-mode="dark"] .gallery-grid-bg {
+      background-image:
+        radial-gradient(circle at 70% 28%, rgba(215,185,142,0.08) 0%, rgba(8,9,12,0) 48%),
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    }
+
+    /* ================= FLOATING CAPSULE TOP NAV ================= */
+    .nav-shell {
+      position: sticky;
+      top: max(16px, env(safe-area-inset-top));
+      z-index: 90;
+      max-width: var(--max-w);
+      margin: 16px auto 0;
+      padding: 0 32px;
+    }
+    .nav-capsule {
+      height: 62px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      padding: 0 10px 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .nav-center {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 16px;
+    }
+    .nav-tab {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-3);
+      padding: 6px 8px;
+      transition: color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover, .nav-tab.active { color: var(--ink); }
+    .nav-tab .badge-cnt {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+    }
+    .bauhaus-star {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      color: var(--ink);
+      transition: transform 0.08s linear;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: transform 0.2s var(--ease), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .circle-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+    .circle-btn.unlocked {
+      background: var(--ink);
+      color: var(--bg-elev);
+      border-color: var(--ink);
+    }
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      color: var(--bg-elev);
+      border-radius: 999px;
+      padding: 5px 5px 5px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.2s var(--ease), opacity 0.2s ease;
+    }
+    .cta-pill:hover { transform: translateY(-1px); opacity: 0.92; }
+    .cta-pill-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-elev);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    /* ================= RIGHT VERTICAL TRACK RAIL ================= */
+    .track-rail {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .track-item {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-4);
+      padding: 3px 4px;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .track-item.active, .track-item:hover {
+      color: var(--ink);
+      transform: scale(1.08);
+    }
+    .track-bar {
+      width: 1px;
+      height: 32px;
+      background: var(--line-strong);
+    }
+
+    /* ================= CONTAINER & VIEWS ================= */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; animation: fadeUp 0.35s var(--ease); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= HERO SCULPTURE STAGE ================= */
+    .hero-section {
+      position: relative;
+      padding: 26px 0 28px;
+      min-height: calc(100vh - 94px);
+      min-height: calc(100dvh - 94px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Giant architectural SHIXU outline watermark */
+    .hero-watermark {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0.055;
+    }
+    [data-mode="dark"] .hero-watermark { opacity: 0.07; }
+    .hero-watermark svg {
+      width: 108%;
+      max-width: 1420px;
+      height: auto;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      align-items: center;
+      gap: 20px;
+      min-height: 440px;
+    }
+
+    .hero-left {
+      max-width: 560px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-eyebrow .pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .hero-display {
+      font-size: clamp(50px, 6.2vw, 88px);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+    .hero-display span { display: block; }
+    .hero-display .dim { color: var(--ink-3); }
+
+    .hero-rule {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .hero-rule-line { width: 46px; height: 1.5px; background: var(--ink); }
+    .hero-rule-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
+
+    .hero-tagline {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      margin-bottom: 26px;
+      max-width: 400px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-obsidian {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg-elev);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s var(--ease), opacity 0.2s ease;
+    }
+    .btn-obsidian:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-paper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s var(--ease), border-color 0.2s ease;
+    }
+    .btn-paper:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+
+    /* Right Sculpture Stage */
+    .hero-sculpture-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 430px;
+    }
+    .sculpture-canvas-wrap {
+      position: relative;
+      width: clamp(320px, 38vw, 480px);
+      height: clamp(320px, 38vw, 480px);
+      cursor: pointer;
+    }
+    #ferrofluidCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Rotating Circular Google Hub Stamp */
+    .stamp-btn {
+      position: absolute;
+      top: 14px;
+      right: 12px;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+    }
+    .stamp-btn:hover {
+      transform: scale(1.06);
+      box-shadow: var(--shadow-md);
+    }
+    .stamp-ring {
+      position: absolute;
+      inset: 4px;
+      animation: spinSlow 18s linear infinite;
+    }
+    .stamp-btn:hover .stamp-ring { animation-duration: 6s; }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .stamp-core {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg-elev);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Morph Mode Pills below Sculpture */
+    .morph-controls {
+      position: absolute;
+      bottom: 8px;
+      right: 14px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .morph-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      transition: all 0.2s ease;
+    }
+    .morph-btn.active {
+      background: var(--ink);
+      color: var(--bg-elev);
+    }
+
+    /* ================= FLOATING FROSTED GLASS HUD DECK ================= */
+    .hud-deck {
+      position: relative;
+      z-index: 5;
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 24px;
+      display: grid;
+      grid-template-columns: 1.45fr auto;
+      align-items: center;
+      gap: 24px;
+    }
+    .hud-search-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hud-search-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 8px 7px 18px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-search-box:focus-within {
+      border-color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .hud-search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14.5px;
+    }
+    .kbd-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink-3);
+    }
+
+    .engine-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .engine-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      transform: rotate(-1.5deg);
+      transition: transform 0.22s var(--ease), background-color 0.2s ease, color 0.2s ease;
+    }
+    .engine-pill:nth-child(even) { transform: rotate(1.5deg); }
+    .engine-pill:hover { transform: rotate(0deg) translateY(-1px); color: var(--ink); }
+    .engine-pill.active {
+      transform: rotate(0deg);
+      background: var(--ink);
+      color: var(--bg-elev);
+      border-color: var(--ink);
+    }
+
+    .hud-clock-col {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding-left: 24px;
+      border-left: 1px solid var(--line);
+    }
+    .clock-time {
+      font-size: clamp(32px, 3.4vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .clock-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: right;
+    }
+    .clock-date-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: color 0.2s ease;
+    }
+    .clock-date-link:hover { color: var(--ink); }
+    .clock-sub {
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ================= HIGH-CONTRAST INVERTED CONCAVE CUTOUT BENTO ================= */
+    .bento-section {
+      padding: 42px 0 32px;
+    }
+    .section-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .eyebrow-mono {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+    .section-h2 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 22px;
+    }
+    .bento-span-2 { grid-column: 1 / -1; }
+
+    /* True Inverted Concave Cutout Architecture */
+    .bento-shell {
+      position: relative;
+    }
+    .bento-card {
+      position: relative;
+      border-radius: var(--r-card);
+      padding: 28px 30px 32px;
+      min-height: 240px;
+      overflow: hidden;
+      transition: transform 0.28s var(--ease), box-shadow 0.28s ease;
+    }
+    .bento-card.dark-card {
+      background: var(--obsidian);
+      color: var(--obsidian-ink);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-lg);
+    }
+    .bento-card.light-card {
+      background: var(--bg-elev);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Concave Bay carved smoothly at bottom-right */
+    .concave-bay {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 78px;
+      height: 78px;
+      background: var(--bg);
+      border-top-left-radius: 30px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .concave-bay::before,
+    .concave-bay::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+    /* Upper smooth inverted fillet */
+    .concave-bay::before {
+      right: 0;
+      top: -24px;
+      background: radial-gradient(circle at 0 0, transparent 23.5px, var(--bg) 24px);
+    }
+    /* Left smooth inverted fillet */
+    .concave-bay::after {
+      left: -24px;
+      bottom: 0;
+      background: radial-gradient(circle at 0 0, transparent 23.5px, var(--bg) 24px);
+    }
+
+    /* Floating Magnetic Circle Button inside Concave Bay */
+    .magnetic-fab {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 6;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.18s var(--ease), background-color 0.2s ease, color 0.2s ease;
+    }
+    .magnetic-fab.fab-light {
+      background: #FFFFFF;
+      color: #111317;
+      border: 1px solid rgba(17, 19, 23, 0.08);
+    }
+    .magnetic-fab.fab-dark {
+      background: #111317;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    [data-mode="dark"] .magnetic-fab.fab-dark {
+      background: #F4F5F8;
+      color: #08090C;
+    }
+    .magnetic-fab:hover {
+      background: var(--signal);
+      color: #FFFFFF;
+      border-color: var(--signal);
+    }
+    .magnetic-fab svg { transition: transform 0.22s var(--ease); }
+    .magnetic-fab:hover svg { transform: translate(2px, -2px); }
+
+    .bento-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .bento-num {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.55;
+    }
+    .bento-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .bento-tag {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      opacity: 0.55;
+      font-weight: 600;
+    }
+
+    /* Google 7-Pack Tiles inside Card 01 */
+    .google-7-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      padding-right: 68px;
+    }
+    .g-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: transform 0.22s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .g-tile:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .g-tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .g-tile-name { font-size: 13px; font-weight: 700; }
+    .g-tile-sub { font-size: 11px; color: var(--obsidian-muted); }
+    .g-new-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #111317;
+    }
+
+    /* Bento 02 & 03 Link Pills (Hover blur reveal) */
+    .bento-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding-right: 64px;
+    }
+    .bento-link-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.2s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .light-card .bento-link-tile {
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .light-card .bento-link-tile:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+    }
+    .dark-card .bento-link-tile {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .dark-card .bento-link-tile:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-2px);
+    }
+    .tile-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .tile-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-desc {
+      font-size: 11.5px;
+      opacity: 0.62;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .tile-arrow {
+      font-size: 13px;
+      opacity: 0.45;
+      transition: transform 0.2s var(--ease), opacity 0.2s ease;
+      flex-shrink: 0;
+    }
+    .bento-link-tile:hover .tile-arrow {
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+
+    /* ================= BAUHAUS 1PX HAIRLINE ACCORDION VAULT ================= */
+    .accordion-section {
+      padding: 40px 0 72px;
+    }
+    .bauhaus-list {
+      border-top: 1px solid var(--ink);
+    }
+    .acc-row {
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .acc-trigger {
+      width: 100%;
+      padding: 24px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      transition: opacity 0.2s ease;
+    }
+    .acc-trigger:hover { opacity: 0.78; }
+    .acc-left {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+    }
+    .acc-index {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+    }
+    .acc-title {
+      font-size: clamp(20px, 2.4vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .acc-count {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .acc-plus {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 400;
+      transition: transform 0.3s var(--ease), background-color 0.2s ease, color 0.2s ease;
+    }
+    .acc-row.open .acc-plus {
+      transform: rotate(45deg);
+      background: var(--ink);
+      color: var(--bg-elev);
+      border-color: var(--ink);
+    }
+    .acc-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.36s var(--ease);
+    }
+    .acc-row.open .acc-body-wrap {
+      grid-template-rows: 1fr;
+    }
+    .acc-body-inner {
+      overflow: hidden;
+    }
+    .acc-sites-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 4px 0 28px;
+    }
+    .vault-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      transition: transform 0.22s var(--ease), border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .vault-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .vault-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vault-card-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .vault-card-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .vault-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-3);
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .mini-act-row {
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .vault-card:hover .mini-act-row { opacity: 1; }
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+    .mini-btn:hover { background: var(--ink); color: var(--bg-elev); border-color: var(--ink); }
+
+    /* ================= FULL VAULT MANAGEMENT VIEW ================= */
+    .vault-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      transition: all 0.2s ease;
+    }
+    .pill-tab.active {
+      background: var(--ink);
+      color: var(--bg-elev);
+      border-color: var(--ink);
+    }
+
+    /* ================= DRAWERS & MODALS ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(8, 9, 12, 0.5);
+      backdrop-filter: blur(10px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .modal-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .studio-input, .studio-select, .studio-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .studio-input:focus, .studio-select:focus, .studio-textarea:focus { border-color: var(--ink); }
+    .field-lbl {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* Google 17-item 9-grid drawer */
+    .g17-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .g17-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .g17-item:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+    /* Mobile Bottom App Dock */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 95;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-lg);
+      justify-content: space-around;
+      align-items: center;
+    }
+    .mobile-dock button {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .mobile-dock button.active {
+      background: var(--ink);
+      color: var(--bg-elev);
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--ink);
+      color: var(--bg-elev);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 1120px) {
+      .google-7-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .acc-sites-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bento-grid { grid-template-columns: 1fr; }
+      .track-rail { display: none; }
+    }
+    @media (max-width: 820px) {
+      .nav-shell, .container { padding-left: 16px; padding-right: 16px; }
+      .nav-center { display: none; }
+      .hero-grid { grid-template-columns: 1fr; min-height: auto; }
+      .hero-sculpture-stage { min-height: 290px; }
+      .sculpture-canvas-wrap { width: 270px; height: 270px; }
+      .stamp-btn { width: 84px; height: 84px; top: 4px; right: 4px; }
+      .hud-deck { grid-template-columns: 1fr; gap: 16px; }
+      .hud-clock-col { padding-left: 0; border-left: none; border-top: 1px solid var(--line); padding-top: 14px; justify-content: space-between; }
+      .google-7-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 0; padding-bottom: 66px; }
+      .bento-items-grid { grid-template-columns: 1fr; padding-right: 0; padding-bottom: 66px; }
+      .acc-sites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .g17-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mobile-dock { display: flex; }
+      body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+      .studio-input, .studio-select, .studio-textarea, .hud-input, #spotlightInput { font-size: 16px !important; }
+      .toast-stack { right: 16px; left: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); align-items: center; }
+    }
+
+    /* iOS Safari Add-to-Home-Screen Guide Banner */
+    .ios-install-banner {
+      display: none;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      z-index: 96;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-lg);
+      gap: 12px;
+      align-items: center;
+      animation: iosBannerIn 0.35s var(--ease);
+    }
+    .ios-install-banner.show { display: flex; }
+    @keyframes iosBannerIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ios-install-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .ios-install-body { flex: 1; min-width: 0; }
+    .ios-install-title { font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+    .ios-install-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; }
+    .ios-install-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .ios-install-close {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg-elev);
+    }
+    .ios-install-never {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .acc-sites-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gallery-grid-bg"></div>
+
+  <!-- ================= FLOATING CAPSULE TOP NAV ================= -->
+  <div class="nav-shell">
+    <header class="nav-capsule">
+      <button class="brand" onclick="switchView('desk')" title="返回 Desk 首页">
+        <span class="brand-dot"></span>
+        <span class="brand-name">SHIXU · 拾序</span>
+      </button>
+
+      <nav class="nav-center" aria-label="主视角切换">
+        <button class="nav-tab active" id="navDesk" onclick="switchView('desk')">Desk</button>
+        <span class="bauhaus-star" id="bauhausStar" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"></path>
+          </svg>
+        </span>
+        <button class="nav-tab" id="navVault" onclick="switchView('vault')">
+          <span>Vault</span>
+          <span class="badge-cnt mono" id="navSiteCount">72</span>
+        </button>
+      </nav>
+
+      <div class="nav-right">
+        <button class="circle-btn" onclick="openGoogleDrawer()" title="Google 17 项全家桶与多账号">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="5" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle>
+            <circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle>
+            <circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle>
+          </svg>
+        </button>
+        <button class="circle-btn" id="privacyLockBtn" onclick="togglePrivacyLock()" title="工作模式 / 解锁私享档案">
+          <svg id="lockIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </button>
+        <button class="circle-btn" onclick="toggleMode()" title="切换日间黑铬 / 暗夜香槟金">
+          <svg id="modeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button class="cta-pill" onclick="openSiteModal()">
+          <span>+ 新增</span>
+          <span class="cta-pill-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7"></path><path d="M7 7h10v10"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <!-- Right Vertical Track Indicator -->
+  <aside class="track-rail mono" aria-label="章节轨道">
+    <button class="track-item active" data-sec="sec-hero" onclick="jumpSec('sec-hero')">00</button>
+    <span class="track-bar"></span>
+    <button class="track-item" data-sec="sec-bento" onclick="jumpSec('sec-bento')">01</button>
+    <button class="track-item" data-sec="sec-ai-art" onclick="jumpSec('sec-ai-art')">02</button>
+    <button class="track-item" data-sec="sec-accordion" onclick="jumpSec('sec-accordion')">VAULT</button>
+  </aside>
+
+  <!-- ================= VIEW 1: DESK ================= -->
+  <main id="view-desk" class="view-pane active container">
+    <!-- 00: Opening Sculpture Hero Stage -->
+    <section class="hero-section" id="sec-hero">
+      <div class="hero-watermark" aria-hidden="true">
+        <svg viewBox="0 0 1200 280" fill="none">
+          <text x="50%" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="250" letter-spacing="18" stroke="currentColor" stroke-width="2">SHIXU</text>
+        </svg>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="hero-eyebrow mono">
+            <span class="pulse"></span>
+            <span>STUDIO DESK · V4 SCULPTURAL EDITION</span>
+          </div>
+          <h1 class="hero-display">
+            <span>STUDIO.</span>
+            <span>ORDER.</span>
+            <span class="dim">CREATE.</span>
+          </h1>
+          <div class="hero-rule" aria-hidden="true">
+            <span class="hero-rule-line"></span>
+            <span class="hero-rule-dot"></span>
+          </div>
+          <p class="hero-tagline">
+            拾序 · 少一些寻找，多一些创作。将 Google 全家桶、主力 AI 引擎与先锋艺术设计浓缩于一座可交互的极简雕塑工作台。
+          </p>
+          <div class="hero-actions">
+            <button class="btn-obsidian" onclick="openSpotlight()">
+              <span>⌘K 聚光灯速搜</span>
+              <span>↗</span>
+            </button>
+            <button class="btn-paper" onclick="jumpSec('sec-bento')">
+              <span>进入核心矩阵</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-sculpture-stage">
+          <div class="sculpture-canvas-wrap" id="sculptureWrap" title="点击切换 3D 液态黑铬雕塑形态">
+            <canvas id="ferrofluidCanvas" width="760" height="760"></canvas>
+          </div>
+
+          <button class="stamp-btn" onclick="openGoogleDrawer()" title="打开 Google 17 项全家桶">
+            <svg class="stamp-ring" viewBox="0 0 100 100">
+              <defs>
+                <path id="stampCircle" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+              </defs>
+              <text font-size="7.4" font-weight="700" letter-spacing="2.3" fill="currentColor">
+                <textPath href="#stampCircle">STUDIO DESK · 拾序 · GOOGLE HUB · </textPath>
+              </text>
+            </svg>
+            <span class="stamp-core">G</span>
+          </button>
+
+          <div class="morph-controls mono">
+            <button class="morph-btn active" data-morph="0" onclick="setMorph(0)">01 磁流体</button>
+            <button class="morph-btn" data-morph="1" onclick="setMorph(1)">02 液态波</button>
+            <button class="morph-btn" data-morph="2" onclick="setMorph(2)">03 双铬环</button>
+            <button class="morph-btn" id="pauseSculptureBtn" onclick="toggleSculpturePause()" title="暂停/继续动画">❚❚</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Frosted Glass Control Deck -->
+      <div class="hud-deck">
+        <div class="hud-search-col">
+          <div class="hud-search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="text" id="hudSearchInput" placeholder="输入关键词搜索全网或站内 101 项资源，按 Enter 直达..." onkeydown="if(event.key==='Enter') runHudSearch()" />
+            <span class="kbd-tag mono">⌘K</span>
+            <button class="btn-obsidian" style="padding:8px 16px;font-size:12.5px;" onclick="runHudSearch()">搜索</button>
+          </div>
+          <div class="engine-pills" id="hudEnginePills"></div>
+        </div>
+
+        <div class="hud-clock-col">
+          <div class="clock-time mono" id="liveClockTime" onclick="toggleClockFormat()" title="点击切换 12/24 小时制">21:32</div>
+          <div class="clock-meta">
+            <a class="clock-date-link" id="liveClockDate" href="https://calendar.google.com/" target="_blank" rel="noopener" title="直达 Google Calendar">2026 / 12 / 08 · 周二 ↗</a>
+            <span class="clock-sub mono" id="clockModeLabel">24H · STUDIO TIME</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 / 02 / 03: High-Contrast Black/White Inverted Concave Cutout Bento -->
+    <section class="bento-section" id="sec-bento">
+      <div class="section-top">
+        <div>
+          <div class="eyebrow-mono mono">01 — 03 · CURATED MATRIX</div>
+          <h2 class="section-h2">高频核心切角矩阵</h2>
+        </div>
+        <span style="font-size:12.5px;color:var(--ink-3);">支持拖拽排序 · 右下角内凹圆钮打开完整生态与管理</span>
+      </div>
+
+      <div class="bento-grid">
+        <!-- 01: Obsidian Wide Card - Google Workspace 7-Pack -->
+        <div class="bento-shell bento-span-2">
+          <div class="bento-card dark-card">
+            <div class="bento-head">
+              <div>
+                <div class="bento-num mono">01 / GOOGLE ECOSYSTEM</div>
+                <div class="bento-title">Google 全家桶高频 7 件套</div>
+              </div>
+              <button class="bento-tag mono" onclick="openGoogleDrawer()">authuser=<span id="authUserBadge">0</span> · 17 项</button>
+            </div>
+            <div class="google-7-grid" id="google7Grid"></div>
+            <div class="concave-bay"></div>
+          </div>
+          <button class="magnetic-fab fab-light" onclick="openGoogleDrawer()" title="展开 Google 17 项九宫格与多账号切换" aria-label="展开 Google 九宫格">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7"></path><path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 02: Pure Paper Cutout Card - Core AI Engines -->
+        <div class="bento-shell" id="sec-ai-art">
+          <div class="bento-card light-card">
+            <div class="bento-head">
+              <div>
+                <div class="bento-num mono">02 / CORE AI ENGINES</div>
+                <div class="bento-title">主力 AI 引擎</div>
+              </div>
+              <span class="bento-tag mono">DRAG TO SORT</span>
+            </div>
+            <div class="bento-items-grid" id="coreAiGrid"></div>
+            <div class="concave-bay"></div>
+          </div>
+          <button class="magnetic-fab fab-dark" onclick="openVaultFiltered('ai')" title="管理全部 AI 站点" aria-label="管理 AI 站点">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7"></path><path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 03: Obsidian Cutout Card - Art & Open Design -->
+        <div class="bento-shell">
+          <div class="bento-card dark-card">
+            <div class="bento-head">
+              <div>
+                <div class="bento-num mono">03 / ART & OPEN DESIGN</div>
+                <div class="bento-title">艺术与开源设计</div>
+              </div>
+              <span class="bento-tag mono">CURATED</span>
+            </div>
+            <div class="bento-items-grid" id="coreArtGrid"></div>
+            <div class="concave-bay"></div>
+          </div>
+          <button class="magnetic-fab fab-light" onclick="openVaultFiltered('design')" title="管理全部艺术与设计站点" aria-label="管理设计站点">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7"></path><path d="M7 7h10v10"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bauhaus Full-Width 1px Hairline Interactive Accordion Vault -->
+    <section class="accordion-section" id="sec-accordion">
+      <div class="section-top">
+        <div>
+          <div class="eyebrow-mono mono">BAUHAUS ARCHIVE · ACCORDION</div>
+          <h2 class="section-h2">全量动态手风琴资源库</h2>
+        </div>
+        <button class="btn-paper" onclick="switchView('vault')">进入 Vault 全屏管理 ↗</button>
+      </div>
+      <div class="bauhaus-list" id="bauhausAccordion"></div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: FULL VAULT MANAGER ================= -->
+  <section id="view-vault" class="view-pane container" style="padding:36px 0 80px;">
+    <div class="section-top">
+      <div>
+        <div class="eyebrow-mono mono">COMPLETE VAULT · SYNC & BACKUP</div>
+        <h2 class="section-h2">全量资源档案库</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-paper" id="vaultTrashBtn" onclick="toggleVaultTrash()">回收站 (0)</button>
+        <button class="btn-paper" onclick="openSyncModal()">跨端同步码</button>
+        <button class="btn-paper" onclick="exportJsonBackup()">导出 JSON</button>
+        <label class="btn-paper" style="cursor:pointer;">
+          导入 JSON
+          <input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="vault-toolbar">
+      <div class="pill-tabs" id="vaultCatTabs" style="margin:0;"></div>
+      <input class="studio-input" id="vaultSearchInput" style="max-width:300px;border-radius:999px;" placeholder="检索全部站点名称、用途或链接..." oninput="renderVaultView()" />
+    </div>
+
+    <div class="acc-sites-grid" id="vaultGrid"></div>
+  </section>
+
+  <!-- ================= MOBILE FLOATING APP DOCK ================= -->
+  <nav class="mobile-dock" aria-label="移动端快捷导航">
+    <button id="mDesk" class="active" onclick="switchView('desk')">Desk</button>
+    <button onclick="openSpotlight()">⌘K 搜</button>
+    <button onclick="openGoogleDrawer()">Google</button>
+    <button id="mVault" onclick="switchView('vault')">Vault</button>
+  </nav>
+
+  <!-- ================= iOS SAFARI INSTALL GUIDE BANNER ================= -->
+  <aside class="ios-install-banner" id="iosInstallBanner" aria-label="添加到主屏幕提示">
+    <img class="ios-install-icon" src="./icons/icon-180.png" alt="拾序 Desk" />
+    <div class="ios-install-body">
+      <div class="ios-install-title">安装「拾序 Desk」到 iPhone 桌面</div>
+      <div class="ios-install-desc">点 Safari 底部 <b>分享 ⎋</b> → <b>添加到主屏幕</b>，即可全屏独立运行（建议先安装再收藏站点）。</div>
+    </div>
+    <div class="ios-install-actions">
+      <button class="ios-install-close" onclick="dismissIosInstall(false)">知道了</button>
+      <button class="ios-install-never" onclick="dismissIosInstall(true)">不再提示</button>
+    </div>
+  </aside>
+
+  <!-- ================= MODAL: GOOGLE 17-ITEM 9-GRID + MULTI-ACCOUNT ================= -->
+  <div class="modal-overlay" id="googleModal" onclick="if(event.target===this) closeModal('googleModal')">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow-mono mono" style="margin-bottom:2px;">GOOGLE ECOSYSTEM · 17 APPS</div>
+          <h3 class="modal-title">Google 全家桶与多账号槽位</h3>
+        </div>
+        <button class="circle-btn" style="width:34px;height:34px;" onclick="closeModal('googleModal')">✕</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-bottom:16px;">
+        <span style="font-size:12.5px;font-weight:600;color:var(--ink-2);">当前注入账号槽位 (<code class="mono">?authuser=</code>)：</span>
+        <div style="display:flex;gap:6px;" id="authSlotBtns"></div>
+      </div>
+
+      <div class="g17-grid" id="google17Grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SPOTLIGHT ⌘K ================= -->
+  <div class="modal-overlay" id="spotlightModal" onclick="if(event.target===this) closeModal('spotlightModal')">
+    <div class="modal-card" style="max-width:600px;padding:20px;">
+      <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);">
+        <span class="mono" style="font-size:12px;color:var(--ink-3);">⌘K</span>
+        <input id="spotlightInput" style="flex:1;border:none;outline:none;background:transparent;font-size:16px;" placeholder="实时检索站内所有工具与档案..." oninput="renderSpotlight()" />
+        <button class="mini-btn" onclick="closeModal('spotlightModal')">✕</button>
+      </div>
+      <div id="spotlightResults" style="display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:360px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT SITE ================= -->
+  <div class="modal-overlay" id="siteModal" onclick="if(event.target===this) closeModal('siteModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="siteModalTitle">新增站点</h3>
+        <button class="circle-btn" style="width:34px;height:34px;" onclick="closeModal('siteModal')">✕</button>
+      </div>
+      <input type="hidden" id="editSiteId" />
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label class="field-lbl">名称</label>
+          <input class="studio-input" id="fName" placeholder="例如：Cosmos.so" />
+        </div>
+        <div>
+          <label class="field-lbl">网址 (HTTPS)</label>
+          <input class="studio-input" id="fUrl" placeholder="https://..." />
+        </div>
+        <div>
+          <label class="field-lbl">所属手风琴分区</label>
+          <select class="studio-select" id="fSection">
+            <option value="google">01/ Google 生态</option>
+            <option value="ai">02/ AI 引擎</option>
+            <option value="design">03/ 艺术与开源设计</option>
+            <option value="tools">04/ 创意研究与效率</option>
+            <option value="private">05/ 个人私享档案</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl">简短用途</label>
+          <textarea class="studio-textarea" id="fDesc" rows="3" placeholder="一句话说明这个站点的核心用途..."></textarea>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="fFeatured" /> 展示在首页核心 Bento 切角卡中
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+        <button class="btn-paper" onclick="closeModal('siteModal')">取消</button>
+        <button class="btn-obsidian" onclick="saveSiteModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PRIVACY PIN LOCK ================= -->
+  <div class="modal-overlay" id="pinModal" onclick="if(event.target===this) closeModal('pinModal')">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="pinModalTitle">解锁个人私享档案</h3>
+        <button class="circle-btn" style="width:34px;height:34px;" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-2);line-height:1.6;margin-bottom:14px;" id="pinModalDesc">
+        开启私享模式后，手风琴第 05 分区（影视、书籍、ASMR 等 29 项）将立即显现。可留空直接解锁，或设置 4 位 PIN 码保护。
+      </p>
+      <input class="studio-input mono" id="pinInput" type="password" maxlength="4" placeholder="输入 4 位 PIN（默认留空直接解锁）" />
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
+        <button class="btn-paper" style="font-size:12px;padding:8px 12px;" onclick="saveNewPin()">设为新 PIN</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-paper" onclick="closeModal('pinModal')">取消</button>
+          <button class="btn-obsidian" onclick="confirmPinUnlock()">确认解锁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CROSS-DEVICE SYNC CODE ================= -->
+  <div class="modal-overlay" id="syncModal" onclick="if(event.target===this) closeModal('syncModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">跨端同步码</h3>
+        <button class="circle-btn" style="width:34px;height:34px;" onclick="closeModal('syncModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--ink-2);margin-bottom:12px;">复制下方同步码发送到另一台设备粘贴即可还原全部自定义站点与排序。</p>
+      <textarea class="studio-textarea mono" id="syncCodeBox" rows="5" style="font-size:11.5px;"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button class="btn-paper" onclick="copySyncCode()">复制当前同步码</button>
+        <button class="btn-obsidian" onclick="applySyncCode()">从同步码还原</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* ================= SAFE STORAGE & UTILITIES ================= */
+    const STORE_KEY = 'shixu_studio_desk_v4_sculptural';
+    function safeGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
+    function toast(msg) {
+      const box = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ================= 101-SITE V4 DATASET ================= */
+    const GOOGLE_17 = [
+      { id: 'g_gemini', name: 'Gemini', url: 'https://gemini.google.com/', desc: '多模态 AI 创作与研究助手', top7: true, glyph: '✦' },
+      { id: 'g_gmail', name: 'Gmail', url: 'https://mail.google.com/', desc: '工作与项目邮件收发', top7: true, glyph: 'M' },
+      { id: 'g_drive', name: 'Drive', url: 'https://drive.google.com/', desc: '云端文件与资产协作盘', top7: true, glyph: '△' },
+      { id: 'g_docs', name: 'Docs', url: 'https://docs.google.com/', newUrl: 'https://docs.new/', desc: '在线提案与文档写作', top7: true, glyph: 'D' },
+      { id: 'g_youtube', name: 'YouTube', url: 'https://www.youtube.com/', desc: '视觉参考、教程与纪录片', top7: true, glyph: '▶' },
+      { id: 'g_translate', name: 'Translate', url: 'https://translate.google.com/', desc: '多语种文献与文案翻译', top7: true, glyph: '译' },
+      { id: 'g_notebooklm', name: 'NotebookLM', url: 'https://notebooklm.google.com/', desc: '长资料笔记本与音频播客提炼', top7: true, glyph: 'N' },
+      { id: 'g_calendar', name: 'Calendar', url: 'https://calendar.google.com/', desc: '日程排期与项目节点', glyph: '31' },
+      { id: 'g_sheets', name: 'Sheets', url: 'https://sheets.google.com/', desc: '报价单、排期表与数据整理', glyph: '⊞' },
+      { id: 'g_slides', name: 'Slides', url: 'https://slides.google.com/', desc: '在线提案演示文稿', glyph: '▢' },
+      { id: 'g_photos', name: 'Photos', url: 'https://photos.google.com/', desc: '个人相册与实拍归档', glyph: '✿' },
+      { id: 'g_keep', name: 'Keep', url: 'https://keep.google.com/', desc: '闪念便签与灵感速记', glyph: '✎' },
+      { id: 'g_maps', name: 'Maps', url: 'https://maps.google.com/', desc: '场地勘察与街景参考', glyph: '⌖' },
+      { id: 'g_meet', name: 'Meet', url: 'https://meet.google.com/', desc: '视频会议与屏幕共享', glyph: '◉' },
+      { id: 'g_scholar', name: 'Scholar', url: 'https://scholar.google.com/', desc: '学术论文与理论考据', glyph: '◈' },
+      { id: 'g_fonts', name: 'Google Fonts', url: 'https://fonts.google.com/', desc: '开源商用英文字体与图标库', glyph: 'Aa' },
+      { id: 'g_aistudio', name: 'AI Studio', url: 'https://aistudio.google.com/', desc: 'Gemini 开发者与长上下文实验台', glyph: '⚡' }
+    ];
+
+    const V4_EXTRA_DESIGN = [
+      { id: 'art_cosmos', section: 'design', name: 'Cosmos.so (含公版图库)', url: 'https://www.cosmos.so/', desc: '先锋美学情绪板与公版视觉策展社区', featured: true },
+      { id: 'art_arena', section: 'design', name: 'Are.na', url: 'https://www.are.na/', desc: '无广告独立研究、建筑与视觉概念连接库', featured: true },
+      { id: 'art_awwwards', section: 'design', name: 'Awwwards', url: 'https://www.awwwards.com/', desc: '全球年度先锋网页设计与动态交互标杆', featured: true },
+      { id: 'art_godly', section: 'design', name: 'Godly.design', url: 'https://godly.website/', desc: '精选当代极简、雕塑感与动效网页灵感', featured: true }
+    ];
+
+    const INITIAL_SITES = [
+  { id: 'ai_doubao', group: 'ai_cn', name: '豆包 Doubao', url: 'https://www.doubao.com/', desc: '中文文案、展厅讲解词、短视频分镜初稿与口播改写', pinned: true, tasks: ['copy'] },
+  { id: 'ai_glm', group: 'ai_cn', name: '智谱清言', url: 'https://chatglm.cn/', desc: '策划结构、提案大纲、创意说明与方案组织', pinned: true, tasks: ['proposal'] },
+  { id: 'ai_kimi', group: 'ai_cn', name: 'Kimi', url: 'https://www.kimi.com/', desc: '较长项目文档、需求资料、会议记录与信息提炼', pinned: false, tasks: [] },
+  { id: 'ai_qianwen', group: 'ai_cn', name: '通义千问', url: 'https://www.qianwen.com/', desc: '日常问答、创意发散、内容改写与交叉检查', pinned: false, tasks: ['copy', 'proposal'] },
+
+  { id: 'ai_gemini', group: 'ai_global', name: 'Google Gemini', url: 'https://gemini.google.com/', desc: '多模态资料理解、图像分析与创意研究辅助', pinned: true, tasks: ['multimodal'] },
+  { id: 'ai_chatgpt', group: 'ai_global', name: 'ChatGPT', url: 'https://chatgpt.com/', desc: '创意推演、提案文字、提示词辅助与综合工作流', pinned: true, tasks: ['proposal', 'copy'] },
+  { id: 'ai_grok', group: 'ai_global', name: 'Grok', url: 'https://grok.com/', desc: '探索公开网络及 X 趋势信息，寻找国际话题视角', pinned: true, tasks: ['trend'] },
+  { id: 'ai_copilot', group: 'ai_global', name: 'Microsoft Copilot', url: 'https://copilot.cloud.microsoft/', desc: '一般问答、文案初稿与网页信息辅助入口', pinned: false, tasks: ['doc', 'trend'] },
+
+  { id: 's_deepseek', group: 'ai_cn', name: 'DeepSeek', url: 'https://chat.deepseek.com/', desc: '深度求索，深度逻辑推理与代码辅助', pinned: true, tasks: ['proposal', 'copy'] },
+  { id: 's_yuanbao', group: 'ai_cn', name: '腾讯元宝', url: 'https://yuanbao.tencent.com/', desc: '公众号生态检索与办公文档总结助手', pinned: false, tasks: ['doc'] },
+  { id: 's_yiyan', group: 'ai_cn', name: '文心一言', url: 'https://yiyan.baidu.com/', desc: '百度中文知识增强大语言模型', pinned: false, tasks: [] },
+
+  { id: 'os_github', group: 'opensource', name: 'GitHub Explore', url: 'https://github.com/explore', desc: '发现开源工具、AI Agent、创意编程与图像处理项目', pinned: true, tasks: [] },
+  { id: 'os_hf', group: 'opensource', name: 'Hugging Face Spaces', url: 'https://huggingface.co/spaces', desc: '在线体验图片处理、生成式 AI 与图像理解 Demo', pinned: false, tasks: ['multimodal'] },
+  { id: 'os_ms', group: 'opensource', name: '魔搭社区 ModelScope', url: 'https://modelscope.cn/', desc: '国内开源模型与中文场景在线可运行 Demo', pinned: false, tasks: [] },
+  { id: 'os_op', group: 'opensource', name: 'OpenProcessing', url: 'https://openprocessing.org/', desc: '研究创意编程、生成艺术与互动动态图形代码', pinned: false, tasks: [] },
+
+  { id: 's_xhs', group: 'inspire', name: '小红书', url: 'https://www.xiaohongshu.com/', desc: '真实商业空间、快闪店、导视与活动物料落地实拍', pinned: true, tasks: [] },
+  { id: 's_pinterest', group: 'inspire', name: 'Pinterest', url: 'https://www.pinterest.com/', desc: '快速探索情绪板、色彩、风格与视觉方向', pinned: true, tasks: [] },
+  { id: 's_behance', group: 'inspire', name: 'Behance', url: 'https://www.behance.net/', desc: '研究完整的设计项目包装与全案表达', pinned: true, tasks: [] },
+  { id: 's_zcool', group: 'inspire', name: '站酷 ZCOOL', url: 'https://www.zcool.com.cn/', desc: '国内设计作品、商业全案与插画案例补充', pinned: false, tasks: [] },
+  { id: 's_archdaily', group: 'inspire', name: 'ArchDaily', url: 'https://www.archdaily.cn/', desc: '空间结构、建筑材料、室内与展览布置参考', pinned: false, tasks: [] },
+  { id: 's_dezeen', group: 'inspire', name: 'Dezeen', url: 'https://www.dezeen.com/', desc: '国际前沿室内设计、展陈装置与空间视觉表达', pinned: false, tasks: [] },
+  { id: 's_siteinspire', group: 'inspire', name: 'SiteInspire', url: 'https://www.siteinspire.com/', desc: '观察现代网页布局与数字交互视觉案例', pinned: false, tasks: [] },
+  { id: 's_eyecandy', group: 'inspire', name: 'Eyecandy', url: 'https://eyecannndy.com/', desc: '研究动态影像、镜头语言表现与运镜参考', pinned: false, tasks: [] },
+  { id: 's_huaban', group: 'inspire', name: '花瓣网', url: 'https://huaban.com/', desc: '设计师日常灵感采集与画板整理工具', pinned: false, tasks: [] },
+  { id: 's_dribbble', group: 'inspire', name: 'Dribbble', url: 'https://dribbble.com/', desc: 'UI 界面、图标与轻量视觉组件参考社区', pinned: false, tasks: [] },
+  { id: 's_bilibili', group: 'inspire', name: 'Bilibili 哔哩哔哩', url: 'https://www.bilibili.com/', desc: '动态设计教程、展陈纪录片与案例解析', pinned: false, tasks: [] },
+
+  { id: 's_lovart', group: 'create', name: 'Lovart (可选·需现有账号)', url: 'https://www.lovart.ai/', desc: 'AI 视觉延展画布（优先使用公司已有授权账号，不新购会员）', pinned: false, tasks: [] },
+  { id: 's_jimeng', group: 'create', name: '即梦 AI (可选·免费积分)', url: 'https://jimeng.jianying.com/', desc: '中文海报字效与概念图生成（使用每日免费额度或现有账号）', pinned: false, tasks: [] },
+  { id: 's_mj', group: 'create', name: 'Midjourney (按需·付费墙)', url: 'https://www.midjourney.com/', desc: '图像生成工具（需订阅，仅保留记录按需访问）', pinned: false, tasks: [] },
+  { id: 's_civitai', group: 'create', name: 'Civitai', url: 'https://civitai.com/', desc: 'Stable Diffusion 开源模型与 LoRA 社区', pinned: false, tasks: [] },
+  { id: 's_liblib', group: 'create', name: 'LiblibAI 哩布', url: 'https://www.liblib.art/', desc: '国内建筑空间与插画 AI 模型社区', pinned: false, tasks: [] },
+  { id: 's_runway', group: 'create', name: 'Runway', url: 'https://runwayml.com/', desc: 'AI 视频镜头生成与处理工具', pinned: false, tasks: [] },
+  { id: 's_duiyou', group: 'create', name: '堆友 AI', url: 'https://d.design/', desc: '阿里设计出品 3D 素材与创意生成', pinned: false, tasks: [] },
+  { id: 's_gaoding', group: 'create', name: '稿定 AI', url: 'https://www.gaoding.com/ai', desc: '商业物料排版与商品图延展', pinned: false, tasks: [] },
+  { id: 's_canva', group: 'create', name: 'Canva 可画', url: 'https://www.canva.cn/', desc: '轻量化提案排版与活动物料模板', pinned: false, tasks: [] },
+
+  { id: 's_metaso', group: 'research', name: '秘塔 AI 搜索', url: 'https://metaso.cn/', desc: '无广告结构化研究，一键导出大纲与脑图', pinned: true, tasks: ['doc', 'proposal'] },
+  { id: 's_zhihu', group: 'research', name: '知乎', url: 'https://www.zhihu.com/', desc: '行业深度讨论与专业知识问答库', pinned: false, tasks: [] },
+  { id: 's_scholar', group: 'research', name: 'Google 学术', url: 'https://scholar.google.com/', desc: '学术文献与展陈理论考据检索', pinned: false, tasks: [] },
+  { id: 's_weixin', group: 'research', name: '微信搜一搜', url: 'https://weixin.sogou.com/', desc: '微信公众号展览推文与行业案例检索', pinned: false, tasks: [] },
+  { id: 's_jqzx', group: 'research', name: '机器之心', url: 'https://www.jiqizhixin.com/', desc: '人工智能技术与产业报道', pinned: false, tasks: [] },
+  { id: 's_qbit', group: 'research', name: '量子位', url: 'https://www.qbitai.com/', desc: 'AI 科技前沿追踪与工具测评', pinned: false, tasks: [] },
+
+  { id: 's_maoken', group: 'asset', name: '猫啃网', url: 'https://www.maoken.com/', desc: '免费可商用中文字体百科，防字体侵权必查', pinned: false, tasks: [] },
+  { id: 's_gfonts', group: 'asset', name: 'Google Fonts', url: 'https://fonts.google.com/', desc: '全球开源西文字体与排版预览库', pinned: false, tasks: [] },
+  { id: 's_iconfont', group: 'asset', name: 'Iconfont', url: 'https://www.iconfont.cn/', desc: '阿里妈妈矢量图标库与导视符号参考', pinned: false, tasks: [] },
+  { id: 's_unsplash', group: 'asset', name: 'Unsplash', url: 'https://unsplash.com/', desc: '免费无版权高清商业摄影图库', pinned: false, tasks: [] },
+  { id: 's_pexels', group: 'asset', name: 'Pexels', url: 'https://www.pexels.com/', desc: '免费高清图片与视频空镜素材', pinned: false, tasks: [] },
+  { id: 's_pixabay', group: 'asset', name: 'Pixabay', url: 'https://pixabay.com/', desc: '正版高清图片、插画与音效素材', pinned: false, tasks: [] },
+
+  { id: 's_notion', group: 'tool', name: 'Notion', url: 'https://www.notion.so/', desc: '工作室知识库、项目记录与提案文档入口（优先用免费版）', pinned: true, tasks: [] },
+  { id: 's_deepl', group: 'tool', name: 'DeepL 翻译', url: 'https://www.deepl.com/', desc: '高准确度中英设计提案互译', pinned: false, tasks: [] },
+  { id: 's_immersive', group: 'tool', name: '沉浸式翻译', url: 'https://immersivetranslate.com/', desc: '双语对照网页与外文 PDF 文献阅读', pinned: false, tasks: [] },
+  { id: 's_tinypng', group: 'tool', name: 'TinyPNG', url: 'https://tinypng.com/', desc: '网页与提案图片智能无损压缩', pinned: false, tasks: [] },
+  { id: 's_removebg', group: 'tool', name: 'Remove.bg', url: 'https://www.remove.bg/', desc: '在线自动抠图与主体背景剥离', pinned: false, tasks: [] },
+  { id: 's_ilovepdf', group: 'tool', name: 'iLovePDF', url: 'https://www.ilovepdf.com/zh-cn', desc: 'PDF 合并、压缩与格式转换', pinned: false, tasks: [] }
+
+  ,{ id: 'film_archivewatch', group: 'film', name: 'Archive Watch', url: 'https://archivewatch.org/', desc: '精选公共领域或明确可免费分享的经典电影、默片、动画与旧电视节目；适合找经典片源' , pinned: false, tasks: [] }
+  ,{ id: 'film_loc', group: 'film', name: '美国国会图书馆 National Screening Room', url: 'https://www.loc.gov/collections/national-screening-room/', desc: '美国国会图书馆历史影像馆藏，可免费观看部分历史影片；具体条目下载和使用权以页面说明为准', pinned: false, tasks: [] }
+  ,{ id: 'film_nfb', group: 'film', name: '加拿大国家电影局 NFB', url: 'https://www.nfb.ca/', desc: '纪录片、动画与实验电影官方平台；有大量免费在线播放内容，下载或公开放映权限需查看单片说明', pinned: false, tasks: [] }
+  ,{ id: 'film_ia', group: 'film', name: 'Internet Archive 电影影像库', url: 'https://archive.org/details/movies', desc: '老电影、纪录片、动画与历史影像；馆藏由不同上传者提供，下载前逐条核对版权和许可信息', pinned: false, tasks: [] }
+  ,{ id: 'film_wikimedia', group: 'film', name: 'Wikimedia Commons 影片分类', url: 'https://commons.wikimedia.org/wiki/Category:Films', desc: '维基共享资源中的影片与影像文件；可按单个文件页面的公共领域或 Creative Commons 许可下载', pinned: false, tasks: [] }
+
+  ,{ id: 'book_gutenberg', group: 'books', name: 'Project Gutenberg', url: 'https://www.gutenberg.org/', desc: '大量英文公共领域电子书，可在线阅读或下载 EPUB、Kindle、HTML、TXT 等格式；版权状态按地区而异', pinned: false, tasks: [] }
+  ,{ id: 'book_standardebooks', group: 'books', name: 'Standard Ebooks', url: 'https://standardebooks.org/', desc: '精校排版的公共领域英文经典书籍，提供免费 EPUB 等格式，适合收藏阅读', pinned: false, tasks: [] }
+  ,{ id: 'book_wikisource', group: 'books', name: '维基文库 Wikisource', url: 'https://zh.wikisource.org/', desc: '中文古籍、历史文献、法律和文学原文库；可免费在线阅读，部分内容可导出或下载', pinned: false, tasks: [] }
+  ,{ id: 'book_ctext', group: 'books', name: '中国哲学书电子化计划', url: 'https://ctext.org/', desc: '先秦至传统典籍的免费检索与阅读平台，适合查阅原文、版本和历史资料', pinned: false, tasks: [] }
+  ,{ id: 'book_openlibrary', group: 'books', name: 'Open Library', url: 'https://openlibrary.org/', desc: '开放图书馆目录；部分书籍可免费借阅，借阅期和下载格式受馆藏及授权限制', pinned: false, tasks: [] }
+  ,{ id: 'book_ia', group: 'books', name: 'Internet Archive 图书与文本', url: 'https://archive.org/details/texts', desc: '数字化图书、期刊和文本；部分可直接下载，部分为受控数字借阅，按单本页面的权限操作', pinned: false, tasks: [] }
+  ,{ id: 'book_doab', group: 'books', name: 'Directory of Open Access Books', url: 'https://www.doabooks.org/', desc: '开放获取学术图书目录，聚合可免费阅读的学术出版物；具体下载和再利用按书籍许可执行', pinned: false, tasks: [] }
+  ,{ id: 'book_openstax', group: 'books', name: 'OpenStax', url: 'https://openstax.org/', desc: '免费开放授权教材，覆盖科学、数学、社会科学等领域；适合学习和系统补知识', pinned: false, tasks: [] }
+  ,{ id: 'book_librivox', group: 'books', name: 'LibriVox 有声书', url: 'https://librivox.org/', desc: '志愿者朗读的公共领域有声书，可免费在线播放或下载，适合听经典文学', pinned: false, tasks: [] }
+
+  ,{ id: 'asmr_eat', group: 'asmr', name: 'EatASMR 原创音声', url: 'https://eatasmr.com/original', desc: '中文原创情景音声；站点明确标注原创区免费，当前作品含 AI 虚拟声优，角色关系多为女友/日常陪伴，不等同于男声或耽美内容', pinned: false, tasks: [] }
+  ,{ id: 'asmr_gay', group: 'asmr', name: 'ASMR基佬中心（asmrgay）', url: 'https://asmrgay.com/', desc: '你提到的老站点域名；第三方社区曾报告访问不稳定，打开后先确认页面和内容是否正常，不要把 .com.cn 同名站当成官方镜像', pinned: false, tasks: [] }
+  ,{ id: 'asmr_moon', group: 'asmr', name: 'ASMR MOON（月亮音声）', url: 'https://asmrmoon.com/', desc: '站点自述收录中文、日韩和英文音声，含耳语与角色扮演；免费收听入口。页面曾出现与 ASMR 无关的成人导流/广告，注意误跳转，内容来源和授权需自行核对', pinned: false, tasks: [] }
+  ,{ id: 'asmr_moonlib', group: 'asmr', name: 'ASMRMoon 独立音声库', url: 'https://asmrfun.space/asmr/', desc: '按博主和音轨浏览，站点标注支持中文、日韩、欧美音声；聚合型资源库，版权和下载许可逐条确认', pinned: false, tasks: [] }
+  ,{ id: 'asmr_cnforum', group: 'asmr', name: 'ASMR 中文社区', url: 'https://asmr.org.cn/', desc: '中文 ASMR 论坛/内容聚合入口，覆盖助眠、口腔音等主题；用户上传内容的授权状态需核对', pinned: false, tasks: [] }
+  ,{ id: 'asmr_nice', group: 'asmr', name: '奈思 ASMR', url: 'https://www.nicezm.cn/asmr-2/gasmr', desc: '中文 ASMR 分类入口，站点自述提供免费音视频；属于聚合分享站，注意广告、下载按钮和版权声明', pinned: false, tasks: [] }
+  ,{ id: 'asmr_18', group: 'asmr', name: '助助眠啦 ASMR', url: 'https://asmr18.com/', desc: '中文 ASMR 站点目录中有收录；本次未能充分核验更新频率、免费范围和下载授权，先列为待验证', pinned: false, tasks: [] }
+  ,{ id: 'asmr_one', group: 'asmr', name: 'ASMR Online / asmr.one', url: 'https://asmr.one/', desc: '同人音声与 ASMR 检索/试听入口；访问稳定性可能受网络环境影响，免费试听不代表可自由下载或转载', pinned: false, tasks: [] }
+  ,{ id: 'asmr_rplay', group: 'asmr', name: 'RPLAY 音声作品', url: 'https://rplaycn.com/', desc: '以中文音声作品和角色扮演为主，提供免费试听区，也有订阅/积分内容；免费范围以站内标注为准', pinned: false, tasks: [] }
+  ,{ id: 'asmr_missevan', group: 'asmr', name: '猫耳 FM', url: 'https://www.missevan.com/', desc: '中文二次元音频、广播剧和声优内容平台；免费/付费按单部作品而定，可用关键词找中文角色音声', pinned: false, tasks: [] }
+  ,{ id: 'asmr_pw', group: 'asmr', name: 'ASMR.pw 音声资源', url: 'https://asmr.pw/', desc: '音声资源站目录中列出的聚合入口，中文音声关键词可尝试检索；内容授权、广告与访问稳定性需自行核验', pinned: false, tasks: [] }
+  ,{ id: 'asmr_300', group: 'asmr', name: 'ASMR Online（asmr-300）', url: 'https://asmr-300.com/', desc: '同人音声/ASMR 在线试听与检索入口；以日文音声为主的可能性较高，中文作品需用语言标签筛选', pinned: false, tasks: [] }
+  ,{ id: 'asmr_bilibili_cn', group: 'asmr', name: 'B站 · 中文男声角色音声检索', url: 'https://search.bilibili.com/all?keyword=%E4%B8%AD%E6%96%87%E7%94%B7%E5%A3%B0ASMR%E8%A7%92%E8%89%B2%E6%89%AE%E6%BC%94', desc: '直接检索中文男声 ASMR、男友陪伴和角色扮演投稿；按作者授权收听，不等于平台提供下载权', pinned: false, tasks: [] }
+  ,{ id: 'asmr_search_male', group: 'asmr', name: '中文男声 ASMR 搜索', url: 'https://www.baidu.com/s?wd=%E4%B8%AD%E6%96%87%20%E7%94%B7%E5%A3%B0%20ASMR%20%E8%A7%92%E8%89%B2%E6%89%AE%E6%BC%94', desc: '定向搜索中文男声、男友陪伴、男声角色扮演；这是搜索入口，不是内容平台', pinned: false, tasks: [] }
+  ,{ id: 'asmr_search_bl', group: 'asmr', name: '中文耽美音声搜索', url: 'https://www.bing.com/search?q=%E4%B8%AD%E6%96%87%20%E8%80%BD%E7%BE%8E%20%E9%9F%B3%E5%A3%B0%20ASMR', desc: '定向查找中文耽美/男男角色扮演音声创作者与公开试听入口', pinned: false, tasks: [] }
+];
+
+    function buildDefaultSites() {
+      const mapGroupToSection = (g) => {
+        if (g === 'ai_cn' || g === 'ai_global') return 'ai';
+        if (g === 'inspire' || g === 'create' || g === 'opensource') return 'design';
+        if (g === 'film' || g === 'books' || g === 'asmr') return 'private';
+        return 'tools';
+      };
+
+      const coreAiIds = new Set(['ai_chatgpt', 'ai_glm', 'ai_doubao', 's_deepseek', 'ai_kimi', 's_metaso']);
+      const coreArtIds = new Set(['s_behance', 's_pinterest', 'os_op', 's_archdaily']);
+
+      const result = [];
+      const seenUrl = new Set();
+
+      // 1. Add Google 17
+      GOOGLE_17.forEach(g => {
+        seenUrl.add(g.url);
+        result.push({ id: g.id, section: 'google', name: g.name, url: g.url, desc: g.desc, featured: !!g.top7, trashed: false });
+      });
+
+      // 2. Add v4 curated art/design additions
+      V4_EXTRA_DESIGN.forEach(d => {
+        seenUrl.add(d.url);
+        result.push({ ...d, trashed: false });
+      });
+
+      // 3. Migrate all 82 legacy sites cleanly without losing a single one
+      INITIAL_SITES.forEach(s => {
+        if (seenUrl.has(s.url)) return;
+        seenUrl.add(s.url);
+        const sec = s.id === 's_metaso' ? 'ai' : mapGroupToSection(s.group);
+        result.push({
+          id: s.id,
+          section: sec,
+          name: s.name,
+          url: s.url,
+          desc: s.desc,
+          featured: coreAiIds.has(s.id) || coreArtIds.has(s.id),
+          trashed: false
+        });
+      });
+      return result;
+    }
+
+    const SECTIONS = [
+      { id: 'google', num: '01/', title: 'Google 生态' },
+      { id: 'ai', num: '02/', title: 'AI 引擎' },
+      { id: 'design', num: '03/', title: '艺术与开源设计' },
+      { id: 'tools', num: '04/', title: '创意研究与效率' },
+      { id: 'private', num: '05/', title: '个人私享档案', privateOnly: true }
+    ];
+
+    const HUD_ENGINES = [
+      { id: 'local', name: '站内速搜', url: '' },
+      { id: 'google', name: 'Google', url: 'https://www.google.com/search?q=' },
+      { id: 'perplexity', name: '秘塔 AI', url: 'https://metaso.cn/?q=' },
+      { id: 'baidu', name: '百度', url: 'https://www.baidu.com/s?wd=' },
+      { id: 'bing', name: '必应', url: 'https://www.bing.com/search?q=' },
+      { id: 'github', name: 'GitHub', url: 'https://github.com/search?q=' },
+      { id: 'behance', name: 'Behance', url: 'https://www.behance.net/search/projects?search=' }
+    ];
+
+    let state = safeGet(STORE_KEY, null);
+    if (!state || !Array.isArray(state.sites)) {
+      state = {
+        mode: 'light',
+        authUser: 0,
+        privateUnlocked: false,
+        pin: '',
+        clock24: true,
+        openAccordions: ['ai', 'design'],
+        sites: buildDefaultSites()
+      };
+      safeSet(STORE_KEY, state);
+    }
+
+    let currentView = 'desk';
+    let hudEngine = 'google';
+    let vaultFilter = 'all';
+    let showTrash = false;
+    let dragId = null;
+
+    function persist() { safeSet(STORE_KEY, state); }
+
+    /* ================= GOOGLE AUTHUSER URL HELPER ================= */
+    function withAuthUser(url) {
+      if (!state.authUser || !/google\.com|docs\.new/i.test(url)) return url;
+      try {
+        const u = new URL(url);
+        u.searchParams.set('authuser', String(state.authUser));
+        return u.toString();
+      } catch (e) { return url; }
+    }
+
+    /* ================= THEME, NAV & SCROLL PHYSICS ================= */
+    function applyMode() {
+      document.documentElement.setAttribute('data-mode', state.mode || 'light');
+      const icon = document.getElementById('modeIcon');
+      icon.innerHTML = state.mode === 'dark'
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+        : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+      if (window.ShixuFerrofluid) window.ShixuFerrofluid.setDark(state.mode === 'dark');
+      const tc = document.getElementById('themeColorMeta');
+      if (tc) tc.setAttribute('content', state.mode === 'dark' ? '#08090C' : '#F4F5F7');
+    }
+    function toggleMode() {
+      state.mode = state.mode === 'dark' ? 'light' : 'dark';
+      applyMode();
+      persist();
+    }
+
+    function switchView(v) {
+      currentView = v;
+      document.getElementById('view-desk').classList.toggle('active', v === 'desk');
+      document.getElementById('view-vault').classList.toggle('active', v === 'vault');
+      document.getElementById('navDesk').classList.toggle('active', v === 'desk');
+      document.getElementById('navVault').classList.toggle('active', v === 'vault');
+      document.getElementById('mDesk').classList.toggle('active', v === 'desk');
+      document.getElementById('mVault').classList.toggle('active', v === 'vault');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (v === 'vault') renderVaultView();
+      else renderDesk();
+    }
+
+    function jumpSec(id) {
+      if (currentView !== 'desk') switchView('desk');
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 30);
+    }
+
+    window.addEventListener('scroll', () => {
+      // Bauhaus star scroll rotation
+      const star = document.getElementById('bauhausStar');
+      if (star) star.style.transform = `rotate(${(window.scrollY * 0.25) % 360}deg)`;
+
+      // Track rail highlight
+      const ids = ['sec-hero', 'sec-bento', 'sec-ai-art', 'sec-accordion'];
+      let activeId = 'sec-hero';
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.42) activeId = id;
+      });
+      document.querySelectorAll('.track-item').forEach(b => b.classList.toggle('active', b.dataset.sec === activeId));
+    });
+
+    /* ================= MAGNETIC BUTTON PHYSICS ================= */
+    document.querySelectorAll('.magnetic-fab').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.28;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.28;
+        btn.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate(0, 0)';
+      });
+    });
+
+    /* ================= LIVE CLOCK ================= */
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      let suffix = '24H';
+      if (!state.clock24) {
+        suffix = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+      }
+      document.getElementById('liveClockTime').textContent = `${String(h).padStart(2, '0')}:${m}`;
+      document.getElementById('clockModeLabel').textContent = `${suffix} · STUDIO TIME`;
+      const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const dateStr = `${now.getFullYear()} / ${String(now.getMonth() + 1).padStart(2, '0')} / ${String(now.getDate()).padStart(2, '0')} · ${days[now.getDay()]} ↗`;
+      const link = document.getElementById('liveClockDate');
+      link.textContent = dateStr;
+      link.href = withAuthUser('https://calendar.google.com/');
+    }
+    function toggleClockFormat() {
+      state.clock24 = !state.clock24;
+      persist();
+      updateClock();
+    }
+    setInterval(updateClock, 10000);
+
+    /* ================= HUD SEARCH & SPOTLIGHT ================= */
+    function renderHudEngines() {
+      document.getElementById('hudEnginePills').innerHTML = HUD_ENGINES.map(e => `
+        <button class="engine-pill ${hudEngine === e.id ? 'active' : ''}" onclick="hudEngine='${e.id}';renderHudEngines();">${esc(e.name)}</button>
+      `).join('');
+    }
+    function runHudSearch() {
+      const q = document.getElementById('hudSearchInput').value.trim();
+      const eng = HUD_ENGINES.find(e => e.id === hudEngine);
+      if (!eng || eng.id === 'local') {
+        openSpotlight(q);
+        return;
+      }
+      if (!q) { openSpotlight(''); return; }
+      window.open(eng.url + encodeURIComponent(q), '_blank', 'noopener');
+    }
+
+    function openSpotlight(initial = '') {
+      openModal('spotlightModal');
+      const inp = document.getElementById('spotlightInput');
+      inp.value = initial;
+      renderSpotlight();
+      setTimeout(() => inp.focus(), 40);
+    }
+    function renderSpotlight() {
+      const q = document.getElementById('spotlightInput').value.trim().toLowerCase();
+      const list = getVisibleSites().filter(s => !q || (s.name + ' ' + s.desc + ' ' + s.url).toLowerCase().includes(q)).slice(0, 14);
+      document.getElementById('spotlightResults').innerHTML = list.length
+        ? list.map(s => `
+            <a href="${esc(withAuthUser(s.url))}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+              <div>
+                <div style="font-size:13.5px;font-weight:700;">${esc(s.name)}</div>
+                <div style="font-size:11.5px;color:var(--ink-3);">${esc(s.desc)}</div>
+              </div>
+              <span class="mono" style="font-size:12px;color:var(--ink-3);">↗</span>
+            </a>
+          `).join('')
+        : '<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:13px;">没有匹配的站内资源</div>';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSpotlight('');
+      }
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    /* ================= VISIBLE SITES & PRIVACY LOCK ================= */
+    function getVisibleSites() {
+      return state.sites.filter(s => !s.trashed && (state.privateUnlocked || s.section !== 'private'));
+    }
+
+    function updatePrivacyUI() {
+      const btn = document.getElementById('privacyLockBtn');
+      btn.classList.toggle('unlocked', !!state.privateUnlocked);
+      document.getElementById('lockIcon').innerHTML = state.privateUnlocked
+        ? '<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.4-2"></path>'
+        : '<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>';
+      document.getElementById('navSiteCount').textContent = String(getVisibleSites().length);
+    }
+
+    function togglePrivacyLock() {
+      if (state.privateUnlocked) {
+        state.privateUnlocked = false;
+        persist();
+        renderDesk();
+        if (currentView === 'vault') renderVaultView();
+        toast('已切换回工作模式（私享档案已隐藏）');
+        return;
+      }
+      document.getElementById('pinInput').value = '';
+      openModal('pinModal');
+      setTimeout(() => document.getElementById('pinInput').focus(), 40);
+    }
+
+    function confirmPinUnlock() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (state.pin && val !== state.pin) {
+        toast('PIN 码不匹配');
+        return;
+      }
+      state.privateUnlocked = true;
+      persist();
+      closeModal('pinModal');
+      renderDesk();
+      if (currentView === 'vault') renderVaultView();
+      toast('已解锁个人私享档案（全量 ' + getVisibleSites().length + ' 站）');
+    }
+
+    function saveNewPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val && !/^\d{4}$/.test(val)) { toast('请输入 4 位数字或留空清除 PIN'); return; }
+      state.pin = val;
+      persist();
+      toast(val ? '已设置 4 位保护 PIN' : '已清除 PIN 码');
+    }
+
+    /* ================= RENDER DESK (BENTO + BAUHAUS ACCORDION) ================= */
+    function renderDesk() {
+      updatePrivacyUI();
+      document.getElementById('authUserBadge').textContent = String(state.authUser || 0);
+
+      // 01: Google 7-Pack
+      const g7 = GOOGLE_17.filter(g => g.top7);
+      document.getElementById('google7Grid').innerHTML = g7.map(g => `
+        <a class="g-tile" href="${esc(withAuthUser(g.url))}" target="_blank" rel="noopener">
+          ${g.newUrl ? `<span class="g-new-badge" onclick="event.preventDefault();window.open('${esc(withAuthUser(g.newUrl))}','_blank','noopener')">+新建</span>` : ''}
+          <span class="g-tile-icon mono">${esc(g.glyph)}</span>
+          <div>
+            <div class="g-tile-name">${esc(g.name)}</div>
+            <div class="g-tile-sub">${esc(g.desc.slice(0, 10))}</div>
+          </div>
+        </a>
+      `).join('');
+
+      // 02: Core AI Engines
+      const aiSites = state.sites.filter(s => !s.trashed && s.section === 'ai' && s.featured).slice(0, 6);
+      document.getElementById('coreAiGrid').innerHTML = aiSites.map(s => renderBentoTile(s)).join('');
+
+      // 03: Art & Open Design
+      const artSites = state.sites.filter(s => !s.trashed && s.section === 'design' && s.featured).slice(0, 8);
+      document.getElementById('coreArtGrid').innerHTML = artSites.map(s => renderBentoTile(s)).join('');
+
+      // Bauhaus Accordion
+      renderAccordion();
+    }
+
+    function renderBentoTile(s) {
+      return `
+        <a class="bento-link-tile" draggable="true"
+           ondragstart="dragId='${s.id}'"
+           ondragover="event.preventDefault()"
+           ondrop="dropReorder(event,'${s.id}')"
+           href="${esc(withAuthUser(s.url))}" target="_blank" rel="noopener">
+          <div class="tile-main">
+            <span class="tile-title">${esc(s.name)}</span>
+            <span class="tile-desc">${esc(s.desc)}</span>
+          </div>
+          <span class="tile-arrow">↗</span>
+        </a>
+      `;
+    }
+
+    function dropReorder(e, targetId) {
+      e.preventDefault();
+      if (!dragId || dragId === targetId) return;
+      const fi = state.sites.findIndex(x => x.id === dragId);
+      const ti = state.sites.findIndex(x => x.id === targetId);
+      if (fi < 0 || ti < 0) return;
+      const [moved] = state.sites.splice(fi, 1);
+      state.sites.splice(ti, 0, moved);
+      dragId = null;
+      persist();
+      renderDesk();
+    }
+
+    function renderAccordion() {
+      const visibleSecs = SECTIONS.filter(sec => !sec.privateOnly || state.privateUnlocked);
+      document.getElementById('bauhausAccordion').innerHTML = visibleSecs.map(sec => {
+        const items = state.sites.filter(s => !s.trashed && s.section === sec.id);
+        const isOpen = state.openAccordions.includes(sec.id);
+        return `
+          <div class="acc-row ${isOpen ? 'open' : ''}">
+            <button class="acc-trigger" onclick="toggleAccordion('${sec.id}')">
+              <div class="acc-left">
+                <span class="acc-index mono">${sec.num}</span>
+                <span class="acc-title">${sec.title}</span>
+                <span class="acc-count mono">${items.length} ITEMS</span>
+              </div>
+              <span class="acc-plus">+</span>
+            </button>
+            <div class="acc-body-wrap">
+              <div class="acc-body-inner">
+                <div class="acc-sites-grid">
+                  ${items.map(s => renderVaultCard(s, false)).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAccordion(id) {
+      if (state.openAccordions.includes(id)) {
+        state.openAccordions = state.openAccordions.filter(x => x !== id);
+      } else {
+        state.openAccordions.push(id);
+      }
+      persist();
+      renderAccordion();
+    }
+
+    function getHost(url) { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } }
+
+    function renderVaultCard(s, isTrash) {
+      const acts = isTrash
+        ? `<button class="mini-btn" title="恢复" onclick="restoreSite('${s.id}')">↺</button>
+           <button class="mini-btn" title="彻底删除" onclick="hardDeleteSite('${s.id}')">✕</button>`
+        : `<button class="mini-btn" title="${s.featured ? '移出 Bento' : '推至 Bento'}" onclick="toggleFeatured('${s.id}')">${s.featured ? '★' : '☆'}</button>
+           <button class="mini-btn" title="编辑" onclick="openSiteModal('${s.id}')">✎</button>
+           <button class="mini-btn" title="移入回收站" onclick="softDeleteSite('${s.id}')">✕</button>`;
+      return `
+        <article class="vault-card">
+          <div>
+            <div class="vault-card-head">
+              <a class="vault-card-name" href="${esc(withAuthUser(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>
+              <div class="mini-act-row">${acts}</div>
+            </div>
+            <p class="vault-card-desc" style="margin-top:6px;">${esc(s.desc || '暂无说明')}</p>
+          </div>
+          <div class="vault-card-foot mono">
+            <span>${esc(getHost(s.url))}</span>
+            <a href="${esc(withAuthUser(s.url))}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;">OPEN ↗</a>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ================= FULL VAULT VIEW ================= */
+    function openVaultFiltered(secId) {
+      vaultFilter = secId;
+      showTrash = false;
+      switchView('vault');
+    }
+
+    function renderVaultView() {
+      updatePrivacyUI();
+      const trashed = state.sites.filter(s => s.trashed);
+      document.getElementById('vaultTrashBtn').textContent = showTrash ? '返回资源库' : `回收站 (${trashed.length})`;
+
+      const tabsEl = document.getElementById('vaultCatTabs');
+      tabsEl.style.display = showTrash ? 'none' : 'flex';
+      const visibleSecs = [{ id: 'all', title: '全部' }, ...SECTIONS.filter(sec => !sec.privateOnly || state.privateUnlocked)];
+      tabsEl.innerHTML = visibleSecs.map(sec => `
+        <button class="pill-tab ${vaultFilter === sec.id ? 'active' : ''}" onclick="vaultFilter='${sec.id}';renderVaultView();">${esc(sec.title)}</button>
+      `).join('');
+
+      const q = (document.getElementById('vaultSearchInput')?.value || '').trim().toLowerCase();
+      const list = state.sites.filter(s => {
+        if (showTrash ? !s.trashed : s.trashed) return false;
+        if (!showTrash && !state.privateUnlocked && s.section === 'private') return false;
+        if (!showTrash && vaultFilter !== 'all' && s.section !== vaultFilter) return false;
+        if (q && !(s.name + ' ' + s.desc + ' ' + s.url).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('vaultGrid').innerHTML = list.length
+        ? list.map(s => renderVaultCard(s, showTrash)).join('')
+        : '<div style="grid-column:1/-1;color:var(--ink-3);padding:28px 0;">当前列表为空。</div>';
+    }
+
+    function toggleVaultTrash() { showTrash = !showTrash; renderVaultView(); }
+
+    /* ================= GOOGLE 17-ITEM DRAWER ================= */
+    function openGoogleDrawer() {
+      renderGoogleDrawer();
+      openModal('googleModal');
+    }
+    function renderGoogleDrawer() {
+      document.getElementById('authSlotBtns').innerHTML = [0, 1, 2, 3].map(n => `
+        <button class="pill-tab mono ${state.authUser === n ? 'active' : ''}" style="padding:4px 11px;font-size:12px;" onclick="state.authUser=${n};persist();renderGoogleDrawer();renderDesk();updateClock();">账号 ${n}</button>
+      `).join('');
+      document.getElementById('google17Grid').innerHTML = GOOGLE_17.map(g => `
+        <a class="g17-item" href="${esc(withAuthUser(g.url))}" target="_blank" rel="noopener">
+          <span class="mono" style="width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--bg-elev);display:grid;place-items:center;font-weight:800;font-size:12px;flex-shrink:0;">${esc(g.glyph)}</span>
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:700;">${esc(g.name)}</div>
+            <div style="font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(g.desc)}</div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    /* ================= SITE CRUD & SYNC ================= */
+    function openSiteModal(id = '') {
+      const s = id ? state.sites.find(x => x.id === id) : null;
+      document.getElementById('siteModalTitle').textContent = s ? '编辑站点' : '新增站点';
+      document.getElementById('editSiteId').value = s ? s.id : '';
+      document.getElementById('fName').value = s ? s.name : '';
+      document.getElementById('fUrl').value = s ? s.url : '';
+      document.getElementById('fSection').value = s ? s.section : 'ai';
+      document.getElementById('fDesc').value = s ? (s.desc || '') : '';
+      document.getElementById('fFeatured').checked = s ? !!s.featured : true;
+      openModal('siteModal');
+    }
+
+    function saveSiteModal() {
+      const id = document.getElementById('editSiteId').value;
+      const name = document.getElementById('fName').value.trim();
+      let url = document.getElementById('fUrl').value.trim();
+      const section = document.getElementById('fSection').value;
+      const desc = document.getElementById('fDesc').value.trim();
+      const featured = document.getElementById('fFeatured').checked;
+      if (!name || !url) { toast('请填写名称与网址'); return; }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (id) {
+        const s = state.sites.find(x => x.id === id);
+        if (s) Object.assign(s, { name, url, section, desc, featured });
+        toast('已更新：' + name);
+      } else {
+        state.sites.unshift({ id: 'u_' + Date.now(), name, url, section, desc, featured, trashed: false });
+        toast('已添加：' + name);
+      }
+      persist();
+      closeModal('siteModal');
+      renderDesk();
+      if (currentView === 'vault') renderVaultView();
+    }
+
+    function toggleFeatured(id) {
+      const s = state.sites.find(x => x.id === id);
+      if (!s) return;
+      s.featured = !s.featured;
+      persist();
+      renderDesk();
+      if (currentView === 'vault') renderVaultView();
+      toast(s.featured ? '已推至首页 Bento 卡' : '已移出首页 Bento 卡');
+    }
+    function softDeleteSite(id) {
+      const s = state.sites.find(x => x.id === id);
+      if (!s) return;
+      s.trashed = true;
+      persist();
+      renderDesk();
+      if (currentView === 'vault') renderVaultView();
+      toast('已移入回收站');
+    }
+    function restoreSite(id) {
+      const s = state.sites.find(x => x.id === id);
+      if (!s) return;
+      s.trashed = false;
+      persist();
+      renderVaultView();
+      toast('已恢复');
+    }
+    function hardDeleteSite(id) {
+      state.sites = state.sites.filter(x => x.id !== id);
+      persist();
+      renderVaultView();
+      toast('已彻底删除');
+    }
+
+    function openSyncModal() {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ authUser: state.authUser, sites: state.sites }))));
+      document.getElementById('syncCodeBox').value = encoded;
+      openModal('syncModal');
+    }
+    function copySyncCode() {
+      const val = document.getElementById('syncCodeBox').value;
+      navigator.clipboard?.writeText(val).then(() => toast('同步码已复制')).catch(() => toast('请手动全选复制'));
+    }
+    function applySyncCode() {
+      try {
+        const raw = document.getElementById('syncCodeBox').value.trim();
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!Array.isArray(parsed.sites)) throw new Error('bad');
+        state.sites = parsed.sites;
+        if (typeof parsed.authUser === 'number') state.authUser = parsed.authUser;
+        persist();
+        closeModal('syncModal');
+        renderDesk();
+        renderVaultView();
+        toast('跨端同步还原成功');
+      } catch (e) { toast('同步码无效，请检查内容'); }
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'shixu_studio_v4_backup.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function importJsonBackup(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          if (!Array.isArray(p.sites)) throw new Error('invalid');
+          state = Object.assign(state, p);
+          persist();
+          applyMode();
+          renderDesk();
+          renderVaultView();
+          toast('JSON 备份导入成功');
+        } catch (err) { toast('JSON 文件格式不正确'); }
+      };
+      r.readAsText(f);
+    }
+
+    /* ================= 60FPS 3D LIQUID BLACK CHROME SCULPTURE ENGINE ================= */
+    (function initFerrofluid() {
+      const canvas = document.getElementById('ferrofluidCanvas');
+      let morphTarget = 0, morphCurrent = 0;
+      let darkTarget = state.mode === 'dark' ? 1 : 0, darkCurrent = darkTarget;
+      let paused = false;
+      let mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+      let t = 0;
+
+      const wrap = document.getElementById('sculptureWrap');
+      window.addEventListener('mousemove', (e) => {
+        const rect = wrap.getBoundingClientRect();
+        mouse.tx = Math.max(-1, Math.min(1, ((e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.9))));
+        mouse.ty = Math.max(-1, Math.min(1, -((e.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.9))));
+      });
+      wrap.addEventListener('click', () => {
+        setMorph((morphTarget + 1) % 3);
+      });
+
+      window.setMorph = function(idx) {
+        morphTarget = idx;
+        document.querySelectorAll('.morph-btn[data-morph]').forEach(b => b.classList.toggle('active', Number(b.dataset.morph) === idx));
+      };
+      window.toggleSculpturePause = function() {
+        paused = !paused;
+        document.getElementById('pauseSculptureBtn').textContent = paused ? '▶' : '❚❚';
+      };
+
+      // Try native WebGL GLSL Raymarching first
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+      let useGL = false;
+      let prog, uTime, uMouse, uMorph, uDark, uRes;
+
+      if (gl) {
+        const vsSrc = `attribute vec2 a_pos; void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+        const fsSrc = `
+          precision highp float;
+          uniform vec2 u_res;
+          uniform float u_time;
+          uniform vec2 u_mouse;
+          uniform float u_morph;
+          uniform float u_dark;
+
+          mat2 rot(float a){ float s=sin(a), c=cos(a); return mat2(c,-s,s,c); }
+
+          float sdTorus(vec3 p, vec2 t){
+            vec2 q = vec2(length(p.xz)-t.x, p.y);
+            return length(q)-t.y;
+          }
+
+          float map(vec3 p){
+            p.xz *= rot(u_time * 0.35 + u_mouse.x * 0.65);
+            p.yz *= rot(u_time * 0.22 - u_mouse.y * 0.55);
+
+            // Mode 0: Ferrofluid organic sculptural sphere
+            float disp0 = 0.13 * sin(p.x*4.6 + u_time*1.35) * cos(p.y*4.6 - u_time*1.05) * sin(p.z*4.6 + u_time*0.9);
+            disp0 += 0.05 * sin(p.x*7.5 - p.y*6.2 + u_time*1.9);
+            float d0 = length(p) - 0.88 + disp0;
+
+            // Mode 1: Twisted liquid chrome silk wave
+            vec3 p1 = p;
+            p1.xy *= rot(p1.z * 1.45 + u_time * 0.6);
+            float d1 = sdTorus(p1, vec2(0.72, 0.27 + 0.065*sin(p1.x*5.2 + u_time*1.6)));
+
+            // Mode 2: Dual hovering chrome rings
+            vec3 p2a = p; p2a.xy *= rot(0.55 + u_time*0.3);
+            vec3 p2b = p; p2b.yz *= rot(1.15 - u_time*0.35);
+            float d2 = min(sdTorus(p2a, vec2(0.82, 0.17)), sdTorus(p2b, vec2(0.60, 0.15)));
+
+            float m1 = clamp(u_morph, 0.0, 1.0);
+            float m2 = clamp(u_morph - 1.0, 0.0, 1.0);
+            return mix(mix(d0, d1, m1), d2, m2);
+          }
+
+          vec3 calcNormal(vec3 p){
+            vec2 e = vec2(0.0025, 0.0);
+            return normalize(vec3(
+              map(p+e.xyy)-map(p-e.xyy),
+              map(p+e.yxy)-map(p-e.yxy),
+              map(p+e.yyx)-map(p-e.yyx)
+            ));
+          }
+
+          void main(){
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+            vec3 ro = vec3(0.0, 0.0, 4.35);
+            vec3 rd = normalize(vec3(uv, -1.65));
+
+            float dist = 0.0;
+            bool hit = false;
+            for(int i=0; i<64; i++){
+              vec3 p = ro + rd * dist;
+              float d = map(p);
+              if(d < 0.0025){ hit = true; break; }
+              dist += d * 0.78;
+              if(dist > 6.5) break;
+            }
+
+            if(!hit){
+              // Soft studio ambient ground shadow
+              float sh = exp(-length((uv - vec2(0.0, -0.37)) * vec2(2.2, 7.5)) * 2.8) * 0.15;
+              gl_FragColor = vec4(vec3(0.05), sh * (1.0 - u_dark * 0.6));
+              return;
+            }
+
+            vec3 p = ro + rd * dist;
+            vec3 n = calcNormal(p);
+            vec3 v = -rd;
+            vec3 r = reflect(-v, n);
+
+            // Studio 3-point softbox reflections
+            vec3 l1 = normalize(vec3(-0.7, 0.85, 0.65));
+            vec3 l2 = normalize(vec3(0.85, -0.3, 0.5));
+            float spec1 = pow(max(dot(r, l1), 0.0), 34.0);
+            float spec2 = pow(max(dot(r, l2), 0.0), 18.0);
+            float band = smoothstep(-0.15, 0.55, r.y) * 0.45 + smoothstep(0.55, 0.92, r.y) * 0.55;
+            float fresnel = pow(1.0 - max(dot(n, v), 0.0), 3.4);
+
+            vec3 chromeCore = mix(vec3(0.04, 0.045, 0.055), vec3(0.06, 0.055, 0.048), u_dark);
+            vec3 rimTint = mix(vec3(0.95, 0.97, 1.0), vec3(0.92, 0.79, 0.58), u_dark);
+            vec3 midTint = mix(vec3(0.32, 0.35, 0.40), vec3(0.45, 0.38, 0.28), u_dark);
+
+            vec3 col = chromeCore + midTint * band * 0.72 + rimTint * (spec1 * 1.15 + spec2 * 0.55 + fresnel * 0.95);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+        };
+        const vs = compile(gl.VERTEX_SHADER, vsSrc);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        if (vs && fs) {
+          prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            useGL = true;
+            gl.useProgram(prog);
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(prog, 'a_pos');
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            uTime = gl.getUniformLocation(prog, 'u_time');
+            uMouse = gl.getUniformLocation(prog, 'u_mouse');
+            uMorph = gl.getUniformLocation(prog, 'u_morph');
+            uDark = gl.getUniformLocation(prog, 'u_dark');
+            uRes = gl.getUniformLocation(prog, 'u_res');
+            gl.viewport(0, 0, canvas.width, canvas.height);
+          }
+        }
+      }
+
+      // High-art 2D Canvas Liquid Black Chrome fallback if WebGL unavailable
+      const ctx2d = !useGL ? canvas.getContext('2d') : null;
+      function draw2DChrome() {
+        if (!ctx2d) return;
+        const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+        ctx2d.clearRect(0, 0, w, h);
+
+        // Soft studio shadow
+        const shGrad = ctx2d.createRadialGradient(cx, cy + 250, 10, cx, cy + 250, 180);
+        shGrad.addColorStop(0, darkCurrent > 0.5 ? 'rgba(0,0,0,0.45)' : 'rgba(17,19,23,0.16)');
+        shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx2d.fillStyle = shGrad;
+        ctx2d.beginPath();
+        ctx2d.ellipse(cx, cy + 250, 180, 32, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        // Sculptural harmonic liquid-chrome silhouette
+        ctx2d.save();
+        ctx2d.translate(cx + mouse.x * 16, cy - mouse.y * 16);
+        ctx2d.beginPath();
+        const pts = 140;
+        const baseR = 205;
+        for (let i = 0; i <= pts; i++) {
+          const a = (i / pts) * Math.PI * 2;
+          const wave = Math.sin(a * 5 + t * 1.4) * 18 + Math.cos(a * 3 - t * 1.1) * 14 + Math.sin(a * 8 + t * 2.0) * 6;
+          const r = baseR + wave;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        }
+        ctx2d.closePath();
+
+        const g = ctx2d.createRadialGradient(-70, -80, 20, 0, 0, 240);
+        if (darkCurrent > 0.5) {
+          g.addColorStop(0, '#F6E2C0');
+          g.addColorStop(0.22, '#6E5A3C');
+          g.addColorStop(0.58, '#13151B');
+          g.addColorStop(0.88, '#090A0E');
+          g.addColorStop(1, '#D7B98E');
+        } else {
+          g.addColorStop(0, '#FFFFFF');
+          g.addColorStop(0.18, '#8E96A4');
+          g.addColorStop(0.55, '#171A21');
+          g.addColorStop(0.88, '#0C0E12');
+          g.addColorStop(1, '#E2E6EE');
+        }
+        ctx2d.fillStyle = g;
+        ctx2d.fill();
+        ctx2d.lineWidth = 2.5;
+        ctx2d.strokeStyle = darkCurrent > 0.5 ? 'rgba(235,204,155,0.65)' : 'rgba(255,255,255,0.75)';
+        ctx2d.stroke();
+        ctx2d.restore();
+      }
+
+      function frame() {
+        if (!document.hidden && !paused) {
+          t += 0.016;
+          mouse.x += (mouse.tx - mouse.x) * 0.08;
+          mouse.y += (mouse.ty - mouse.y) * 0.08;
+          morphCurrent += (morphTarget - morphCurrent) * 0.07;
+          darkCurrent += (darkTarget - darkCurrent) * 0.08;
+        }
+        if (useGL) {
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uTime, t);
+          gl.uniform2f(uMouse, mouse.x, mouse.y);
+          gl.uniform1f(uMorph, morphCurrent);
+          gl.uniform1f(uDark, darkCurrent);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        } else {
+          draw2DChrome();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      window.ShixuFerrofluid = {
+        setDark(isDark) { darkTarget = isDark ? 1 : 0; }
+      };
+      frame();
+    })();
+
+    /* ================= PWA & iOS INSTALL GUIDE ================= */
+    function dismissIosInstall(forever) {
+      const b = document.getElementById('iosInstallBanner');
+      if (b) b.classList.remove('show');
+      if (forever) {
+        try { localStorage.setItem('shixu_ios_install_dismissed_v4', '1'); } catch (e) {}
+      } else {
+        try { sessionStorage.setItem('shixu_ios_install_session_v4', '1'); } catch (e) {}
+      }
+    }
+
+    function initIosInstallPrompt() {
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      let dismissed = false;
+      try {
+        dismissed = localStorage.getItem('shixu_ios_install_dismissed_v4') === '1'
+          || sessionStorage.getItem('shixu_ios_install_session_v4') === '1';
+      } catch (e) {}
+      if (isIos && isSafari && !isStandalone && !dismissed) {
+        setTimeout(() => {
+          const b = document.getElementById('iosInstallBanner');
+          if (b) b.classList.add('show');
+        }, 1200);
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                if (typeof showToast === 'function') showToast('拾序 Desk 已更新至最新版本，刷新即可生效');
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+    }
+
+    /* ================= INIT ================= */
+    applyMode();
+    renderHudEngines();
+    updateClock();
+    renderDesk();
+    initIosInstallPrompt();
+  </script>
+</body>
+</html>
